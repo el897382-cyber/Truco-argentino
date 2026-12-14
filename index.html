@@ -1,0 +1,671 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10271f">
+  <title>Truco Argentino</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, serif;
+      color: #f5e9c8;
+      background: radial-gradient(ellipse at center, #20543b, #071b14);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .casino {
+      width: 100%;
+      max-width: 650px;
+      text-align: center;
+      padding: 30px 22px;
+      border: 2px solid #c9a653;
+      border-radius: 18px;
+      background: rgba(4, 25, 17, .94);
+      box-shadow: 0 0 35px #0009;
+    }
+
+    .cards { font-size: 55px; margin-bottom: 12px; }
+
+    h1 {
+      color: #e5c477;
+      font-size: 32px;
+      margin: 10px 0;
+      letter-spacing: 2px;
+    }
+
+    h2, h3 { color: #e5c477; }
+
+    .subtitle {
+      color: #d4c49b;
+      letter-spacing: 3px;
+      font-size: 11px;
+      margin-bottom: 25px;
+    }
+
+    .button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin: 12px 0;
+      border: 1px solid #e4c477;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #d7b45e, #98712b);
+      color: #17251a;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .button:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .secondary {
+      background: transparent;
+      color: #e5c477;
+    }
+
+    .notice {
+      margin-top: 25px;
+      font-size: 12px;
+      color: #b8b49d;
+      line-height: 1.7;
+    }
+
+    .panel {
+      border: 1px solid #806b3b;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 18px;
+      text-align: left;
+      background: #10291e;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0;
+      border-radius: 7px;
+      border: 1px solid #c9a653;
+      background: #f5e9c8;
+      color: #17251a;
+      font-size: 15px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      color: #e5c477;
+      font-size: 13px;
+    }
+
+    .hidden { display: none !important; }
+
+    .message {
+      font-size: 14px;
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+
+    .balance {
+      font-size: 25px;
+      color: #e5c477;
+      margin: 15px 0;
+    }
+
+    .player-item {
+      border-bottom: 1px solid #665a39;
+      padding: 12px 0;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .small {
+      font-size: 11px;
+      color: #c5bd9f;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 9px 6px;
+      border-bottom: 1px solid #665a39;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    th { color: #e5c477; }
+
+    .admin-title {
+      border-bottom: 1px solid #806b3b;
+      padding-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+<main class="casino">
+
+  <div class="cards">🂡 🂱 🃁</div>
+  <h1>TRUCO ARGENTINO</h1>
+  <div class="subtitle">EL JUEGO DE CARTAS</div>
+
+  <!-- REGISTRO E INICIO DE SESIÓN -->
+  <section id="access">
+
+    <div class="panel">
+      <h2>Iniciar sesión</h2>
+
+      <input id="loginEmail" type="email"
+        placeholder="Correo electrónico" autocomplete="email">
+
+      <input id="loginPassword" type="password"
+        placeholder="Contraseña" autocomplete="current-password">
+
+      <button class="button" id="loginButton" onclick="login()">
+        INICIAR SESIÓN
+      </button>
+    </div>
+
+    <div class="panel">
+      <h2>Crear cuenta</h2>
+
+      <input id="registerName" type="text"
+        placeholder="Tu nombre" maxlength="60">
+
+      <input id="registerEmail" type="email"
+        placeholder="Correo electrónico" autocomplete="email">
+
+      <input id="registerPassword" type="password"
+        placeholder="Crear contraseña (mínimo 6 caracteres)"
+        autocomplete="new-password">
+
+      <button class="button secondary" id="registerButton"
+        onclick="register()">
+        REGISTRARSE
+      </button>
+    </div>
+
+  </section>
+
+  <!-- CUENTA DEL JUGADOR -->
+  <section id="account" class="hidden">
+
+    <div class="panel">
+      <h2>Mi cuenta</h2>
+
+      <p id="playerName"></p>
+
+      <div class="balance">
+        Fichas: <span id="playerBalance">0</span>
+      </div>
+
+      <button id="adminButton" class="button hidden"
+        onclick="showAdmin()">
+        ADMINISTRACIÓN
+      </button>
+
+      <button class="button secondary" onclick="logout()">
+        CERRAR SESIÓN
+      </button>
+    </div>
+
+    <!-- PANEL DE ADMINISTRACIÓN -->
+    <section id="adminPanel" class="hidden">
+
+      <div class="panel">
+        <h2 class="admin-title">Panel de administración</h2>
+
+        <h3>Jugadores registrados</h3>
+
+        <input id="searchPlayer" type="text"
+          placeholder="Buscar por nombre o ID..."
+          oninput="filterPlayers()">
+
+        <button class="button" onclick="loadPlayers()">
+          ACTUALIZAR JUGADORES
+        </button>
+
+        <div id="playersList"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Administrar fichas</h3>
+
+        <label for="selectedPlayer">Seleccionar jugador:</label>
+        <select id="selectedPlayer">
+          <option value="">Cargando jugadores...</option>
+        </select>
+
+        <label for="coinAmount">Cantidad de fichas:</label>
+        <input id="coinAmount" type="number"
+          min="1" step="1" placeholder="Ejemplo: 100">
+
+        <label for="coinReason">Motivo del movimiento:</label>
+        <input id="coinReason" type="text"
+          maxlength="150" placeholder="Ejemplo: Premio">
+
+        <button class="button" onclick="changeCoins('add')">
+          AGREGAR FICHAS
+        </button>
+
+        <button class="button secondary"
+          onclick="changeCoins('remove')">
+          QUITAR FICHAS
+        </button>
+      </div>
+
+      <div class="panel">
+        <h3>Historial de movimientos</h3>
+
+        <button class="button" onclick="loadHistory()">
+          ACTUALIZAR HISTORIAL
+        </button>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Jugador</th>
+                <th>Cantidad</th>
+                <th>Motivo</th>
+              </tr>
+            </thead>
+            <tbody id="historyList">
+              <tr>
+                <td colspan="4">Sin movimientos cargados.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <button class="button secondary" onclick="hideAdmin()">
+        VOLVER A MI CUENTA
+      </button>
+
+    </section>
+  </section>
+
+  <div id="message" class="message"></div>
+
+  <p class="notice">
+    Mesas online · Desafíos · Ranking<br>
+    Fichas virtuales sin valor monetario
+  </p>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  // CONFIGURACIÓN DE SUPABASE
+  const SUPABASE_URL =
+    "https://iegbmgprmharwabmvzlc.supabase.co";
+
+  // REEMPLAZAR POR TU CLAVE PUBLISHABLE COMPLETA
+  const SUPABASE_KEY = "sb_publishable_pUr-Txjn2Ty8ovnXI_Cs3Q_XwToR0gM";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  let currentUser = null;
+  let isAdmin = false;
+  let allPlayers = [];
+
+  function message(text, error = false) {
+    const el = document.getElementById("message");
+    el.textContent = text;
+    el.style.color = error ? "#ff9b8e" : "#d8c77e";
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  async function register() {
+    const nombre = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+
+    if (!nombre || !email || password.length < 6) {
+      return message(
+        "Completá todos los campos. La contraseña debe tener al menos 6 caracteres.",
+        true
+      );
+    }
+
+    const button = document.getElementById("registerButton");
+    button.disabled = true;
+    message("Creando cuenta...");
+
+    try {
+      const { error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { nombre }
+        }
+      });
+
+      if (error) throw error;
+
+      message(
+        "Cuenta creada. Si está activada la confirmación, revisá tu correo para confirmar el registro."
+      );
+    } catch (error) {
+      message(error.message || "No se pudo crear la cuenta.", true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function login() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    if (!email || !password) {
+      return message("Ingresá tu correo y contraseña.", true);
+    }
+
+    const button = document.getElementById("loginButton");
+    button.disabled = true;
+    message("Ingresando...");
+
+    try {
+      const { error } = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      await loadAccount();
+    } catch (error) {
+      message(error.message || "No se pudo iniciar sesión.", true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function logout() {
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      return message(error.message, true);
+    }
+
+    currentUser = null;
+    isAdmin = false;
+    allPlayers = [];
+
+    document.getElementById("account").classList.add("hidden");
+    document.getElementById("access").classList.remove("hidden");
+    document.getElementById("adminPanel").classList.add("hidden");
+    document.getElementById("adminButton").classList.add("hidden");
+
+    message("Sesión cerrada.");
+  }
+
+  async function loadAccount() {
+    const { data, error: authError } = await db.auth.getUser();
+
+    if (authError || !data.user) {
+      return;
+    }
+
+    currentUser = data.user;
+
+    document.getElementById("access").classList.add("hidden");
+    document.getElementById("account").classList.remove("hidden");
+    document.getElementById("adminPanel").classList.add("hidden");
+
+    const { data: player, error } = await db
+      .from("jugadores")
+      .select("nombre, fichas")
+      .eq("id", currentUser.id)
+      .single();
+
+    if (error) {
+      return message(
+        "No se pudo cargar el perfil: " + error.message,
+        true
+      );
+    }
+
+    document.getElementById("playerName").textContent =
+      "Bienvenido/a, " + (player.nombre || "Jugador");
+
+    document.getElementById("playerBalance").textContent =
+      player.fichas ?? 0;
+
+    const { data: adminResult, error: adminError } =
+      await db.rpc("es_administrador");
+
+    isAdmin = !adminError && adminResult === true;
+
+    document.getElementById("adminButton")
+      .classList.toggle("hidden", !isAdmin);
+
+    message("Sesión iniciada.");
+  }
+
+  async function showAdmin() {
+    if (!isAdmin) return;
+
+    document.getElementById("adminPanel").classList.remove("hidden");
+
+    await loadPlayers();
+    await loadHistory();
+  }
+
+  function hideAdmin() {
+    document.getElementById("adminPanel").classList.add("hidden");
+  }
+
+  async function loadPlayers() {
+    if (!isAdmin) return;
+
+    message("Cargando jugadores...");
+
+    const { data, error } =
+      await db.rpc("listar_jugadores_admin");
+
+    if (error) {
+      return message(
+        "Error al cargar jugadores: " + error.message,
+        true
+      );
+    }
+
+    allPlayers = data || [];
+    renderPlayers(allPlayers);
+    fillPlayerSelect(allPlayers);
+
+    message("Jugadores actualizados.");
+  }
+
+  function renderPlayers(players) {
+    const list = document.getElementById("playersList");
+
+    if (!players.length) {
+      list.textContent = "No hay jugadores registrados.";
+      return;
+    }
+
+    list.innerHTML = players.map(player => `
+      <div class="player-item">
+        <strong>${escapeHTML(player.nombre || "Jugador")}</strong><br>
+        Fichas: ${Number(player.fichas) || 0}<br>
+        <span class="small">ID: ${escapeHTML(player.id)}</span>
+      </div>
+    `).join("");
+  }
+
+  function fillPlayerSelect(players) {
+    const select = document.getElementById("selectedPlayer");
+
+    select.innerHTML =
+      '<option value="">Seleccionar jugador...</option>';
+
+    players.forEach(player => {
+      const option = document.createElement("option");
+      option.value = player.id;
+      option.textContent =
+        (player.nombre || "Jugador") + " - " +
+        (Number(player.fichas) || 0) + " fichas";
+
+      select.appendChild(option);
+    });
+  }
+
+  function filterPlayers() {
+    const search = document.getElementById("searchPlayer")
+      .value.toLowerCase().trim();
+
+    const filtered = allPlayers.filter(player =>
+      String(player.nombre || "").toLowerCase().includes(search) ||
+      String(player.id || "").toLowerCase().includes(search)
+    );
+
+    renderPlayers(filtered);
+  }
+
+  async function changeCoins(action) {
+    if (!isAdmin) return;
+
+    const playerId = document.getElementById("selectedPlayer").value;
+    const amount = Number(document.getElementById("coinAmount").value);
+    const reason = document.getElementById("coinReason").value.trim();
+
+    if (!playerId) {
+      return message("Seleccioná un jugador.", true);
+    }
+
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      return message("Ingresá una cantidad válida de fichas.", true);
+    }
+
+    if (!reason) {
+      return message("Escribí el motivo del movimiento.", true);
+    }
+
+    const quantity = action === "add" ? amount : -amount;
+
+    const confirmed = confirm(
+      "¿Confirmás " +
+      (action === "add" ? "agregar " : "quitar ") +
+      amount + " fichas a este jugador?"
+    );
+
+    if (!confirmed) return;
+
+    message("Procesando movimiento...");
+
+    const { error } = await db.rpc("administrar_fichas", {
+      p_usuario_id: playerId,
+      p_cantidad: quantity,
+      p_motivo: reason
+    });
+
+    if (error) {
+      return message(
+        "No se pudo realizar el movimiento: " + error.message,
+        true
+      );
+    }
+
+    document.getElementById("coinAmount").value = "";
+    document.getElementById("coinReason").value = "";
+
+    message("Movimiento realizado correctamente.");
+
+    await loadPlayers();
+    await loadHistory();
+    await loadAccount();
+  }
+
+  async function loadHistory() {
+    if (!isAdmin) return;
+
+    const body = document.getElementById("historyList");
+    body.innerHTML =
+      '<tr><td colspan="4">Cargando...</td></tr>';
+
+    const { data, error } = await db
+      .from("movimientos_fichas")
+      .select("usuario_id, cantidad, motivo, fecha")
+      .order("fecha", { ascending: false })
+      .limit(30);
+
+    if (error) {
+      body.innerHTML =
+        '<tr><td colspan="4">Error al cargar el historial.</td></tr>';
+
+      return message(error.message, true);
+    }
+
+    if (!data || data.length === 0) {
+      body.innerHTML =
+        '<tr><td colspan="4">Todavía no hay movimientos.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = data.map(item => `
+      <tr>
+        <td>${escapeHTML(new Date(item.fecha).toLocaleString("es-AR"))}</td>
+        <td>${escapeHTML(item.usuario_id)}</td>
+        <td>${Number(item.cantidad) > 0 ? "+" : ""}${Number(item.cantidad)}</td>
+        <td>${escapeHTML(item.motivo || "")}</td>
+      </tr>
+    `).join("");
+  }
+
+  // Recuperar la sesión cuando se abre la página.
+  async function init() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+      message("No se pudo comprobar la sesión: " + error.message, true);
+      return;
+    }
+
+    if (data.session) {
+      await loadAccount();
+    }
+  }
+
+  init();
+</script>
+
+</body>
+    </html>
+  
+  
